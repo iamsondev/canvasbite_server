@@ -23,6 +23,15 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
+
+    const database = client.db('food-store')
+    const foodCollection = database.collection('foods')
+
+    app.get('/foods',async(req, res) => {
+      const allFoods =foodCollection.find().toArray()
+      console.log(allFoods)
+      res.send(allFoods)
+    })
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
     // Send a ping to confirm a successful connection
