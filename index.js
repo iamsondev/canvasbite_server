@@ -26,11 +26,20 @@ async function run() {
 
     const database = client.db('food-store')
     const foodCollection = database.collection('foods')
+     
+    // foods api
 
     app.get('/foods',async(req, res) => {
-      const allFoods =foodCollection.find().toArray()
+      const allFoods =await foodCollection.find().toArray()
       console.log(allFoods)
       res.send(allFoods)
+    })
+
+    app.post('/add-food', async(req, res)=> {
+      const foodData = req.body
+      const result = await foodCollection.insertOne(foodData)
+      console.log(foodData)
+      res.status(201).send({...result, message:'data pawa gese'})
     })
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
