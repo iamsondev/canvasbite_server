@@ -2,7 +2,7 @@ const express = require ('express')
 const cors = require ('cors')
 const app = express();
 const port = process.env.PORT || 5000 ;
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 
 // middleware 
@@ -33,6 +33,13 @@ async function run() {
       const allFoods =await foodCollection.find().toArray()
       console.log(allFoods)
       res.send(allFoods)
+    })
+
+    app.get('/foods/:id', async(req, res) => {
+      const id = req.params.id
+      const query = {_id : new ObjectId(id)}
+      const result = await  foodCollection.findOne(query)
+      res.send(result)
     })
 
     app.post('/add-food', async(req, res)=> {
