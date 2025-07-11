@@ -41,6 +41,13 @@ async function run() {
       const result = await  foodCollection.findOne(query)
       res.send(result)
     })
+    app.get('/my-added-food/:email', async(req, res) => {
+      const email = req.params.email
+      console.log('received email:, email')
+      const filter = {addedByEmail : email}
+      const myFood = await  foodCollection.find(filter).toArray();
+      res.send(myFood)
+    })
 
     app.post('/add-food', async(req, res)=> {
       const foodData = req.body
