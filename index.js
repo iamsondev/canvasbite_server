@@ -41,19 +41,51 @@ async function run() {
       const result = await  foodCollection.findOne(query)
       res.send(result)
     })
+
+    // 
     app.get('/my-added-food/:email', async(req, res) => {
       const email = req.params.email
       console.log('received email:, email')
-      const filter = {addedByEmail : email}
+      const filter = {email : email}
       const myFood = await  foodCollection.find(filter).toArray();
       res.send(myFood)
     })
+
+
 
     app.post('/add-food', async(req, res)=> {
       const foodData = req.body
       const result = await foodCollection.insertOne(foodData)
       console.log(foodData)
       res.status(201).send({...result, message:'data pawa gese'})
+    })
+
+    app.patch('/purchase/:foodId', async(req, res) => {
+       const id = req.params.foodId
+       const {email} = req.body
+       const filter = {_id : new ObjectId(id)}
+       const food =await foodCollection.findOne(filter)
+        const alreadyPurchased = food?.purchaseCount.includes(email)
+        console.log(alreadyPurchased)
+        const updateDoc  = alreadyPurchased?{
+           $pull : {
+            purchaseCount : email
+           }
+        } : {
+          $addToSet : {
+            purchaseCount : email
+          }
+
+        }
+        await foodCollection.updateOne(filter, updateDoc)
+
+        console.log(!alreadyPurchased)
+
+
+        res.send({
+          message : alreadyPurchased? 'not purchasing' : 'purchase successful', 
+          purchased : !alreadyPurchased
+        })
     })
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
