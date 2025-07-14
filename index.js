@@ -88,8 +88,46 @@ async function run() {
 });
 
 // purchase api
+// Example using Express
+app.get('/purchase', async (req, res) => {
+  const email = req.query.email;
+  console.log('Received email:', email); // ✅ log here
 
- app.post('/purchase', async (req, res) => {
+  try {
+    const result = await purchaseCollection.find({ buyerEmail: email }).toArray();
+    res.send(result);
+  } catch (error) {
+    console.error('Error in /purchase route:', error); // ✅ catch error
+    res.status(500).send({ message: 'Internal server error' });
+  }
+});
+
+
+
+// ✅ DELETE route moved outside
+app.delete('/purchase/:id', async (req, res) => {
+  const id = req.params.id;
+
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ message: 'Invalid ID' });
+  }
+
+  try {
+    const result = await purchaseCollection.deleteOne({ _id: new ObjectId(id) });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).send({ message: 'Order not found' });
+    }
+
+    res.send({ deletedCount: result.deletedCount });
+  } catch (err) {
+    console.error('Error deleting:', err);
+    res.status(500).send({ message: 'Server error' });
+  }
+});
+
+// ✅ POST remains here
+app.post('/purchase', async (req, res) => {
   const purchase = req.body;
 
   const result = await purchaseCollection.insertOne(purchase);
