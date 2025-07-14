@@ -26,6 +26,9 @@ async function run() {
 
     const database = client.db('food-store')
     const foodCollection = database.collection('foods')
+    const purchaseCollection = database.collection('purchases')
+
+
      
     // foods api
 
@@ -60,33 +63,49 @@ async function run() {
       res.status(201).send({...result, message:'data pawa gese'})
     })
 
-    app.patch('/purchase/:foodId', async(req, res) => {
-       const id = req.params.foodId
-       const {email} = req.body
-       const filter = {_id : new ObjectId(id)}
-       const food =await foodCollection.findOne(filter)
-        const alreadyPurchased = food?.purchaseCount.includes(email)
-        console.log(alreadyPurchased)
-        const updateDoc  = alreadyPurchased?{
-           $pull : {
-            purchaseCount : email
-           }
-        } : {
-          $addToSet : {
-            purchaseCount : email
-          }
+   app.patch('/foodPurchase/:foodId', async(req, res) => {
+  const id = req.params.foodId;
+  const { email } = req.body;
+  const filter = { _id: new ObjectId(id) };
 
-        }
-        await foodCollection.updateOne(filter, updateDoc)
+  const food = await foodCollection.findOne(filter);
+  const alreadyPurchased = food?.purchaseCount?.includes(email);
 
-        console.log(!alreadyPurchased)
+  const updateDoc = alreadyPurchased
+    ? { $pull: { purchaseCount: email } }
+    : { $addToSet: { purchaseCount: email } };
+
+  await foodCollection.updateOne(filter, updateDoc);
+
+  // Get the updated food document after update
+  const updatedFood = await foodCollection.findOne(filter);
+
+  res.send({
+    message: alreadyPurchased ? 'Purchase removed' : 'Purchase successful',
+    purchased: !alreadyPurchased,
+    purchaseCount: updatedFood.purchaseCount || [],
+  });
+});
+
+// purchase api
+
+ app.post('/purchase', async (req, res) => {
+  const purchase = req.body;
+
+  const result = await purchaseCollection.insertOne(purchase);
+
+  await foodCollection.updateOne(
+    { _id: new ObjectId(purchase.foodId) },
+    { $push: { purchaseCount: purchase.buyerEmail } }
+  );
+
+  res.send({ success: true, insertedId: result.insertedId });
+});
 
 
-        res.send({
-          message : alreadyPurchased? 'not purchasing' : 'purchase successful', 
-          purchased : !alreadyPurchased
-        })
-    })
+
+
+
     // Connect the client to the server	(optional starting in v4.7)
     await client.connect();
     // Send a ping to confirm a successful connection
