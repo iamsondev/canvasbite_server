@@ -6,7 +6,12 @@ const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config()
 
 // middleware 
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:5173', 'https://venerable-ganache-388397.netlify.app'],
+  
+
+}));
+
 app.use(express.json());
 
 
@@ -88,23 +93,20 @@ async function run() {
 });
 
 // purchase api
-// Example using Express
 app.get('/purchase', async (req, res) => {
   const email = req.query.email;
-  console.log('Received email:', email); // ✅ log here
+  console.log('Received email:', email); 
 
   try {
     const result = await purchaseCollection.find({ buyerEmail: email }).toArray();
     res.send(result);
   } catch (error) {
-    console.error('Error in /purchase route:', error); // ✅ catch error
+    console.error('Error in /purchase route:', error); 
     res.status(500).send({ message: 'Internal server error' });
   }
 });
 
 
-
-// ✅ DELETE route moved outside
 app.delete('/purchase/:id', async (req, res) => {
   const id = req.params.id;
 
@@ -126,11 +128,12 @@ app.delete('/purchase/:id', async (req, res) => {
   }
 });
 
-// ✅ POST remains here
 app.post('/purchase', async (req, res) => {
   const purchase = req.body;
+  console.log('purchase', purchase)
 
   const result = await purchaseCollection.insertOne(purchase);
+  console.log('result =', result)
 
   await foodCollection.updateOne(
     { _id: new ObjectId(purchase.foodId) },
@@ -145,10 +148,10 @@ app.post('/purchase', async (req, res) => {
 
 
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+    // await client.db("admin").command({ ping: 1 });
+    // console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     
   }
